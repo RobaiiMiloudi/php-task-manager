@@ -1,3 +1,4 @@
+  GNU nano 8.7.1                                 Jenkinsfile
 pipeline {
     agent any
 
@@ -30,7 +31,7 @@ pipeline {
                 )]) {
                     sh '''
                         set -eu
-                        export DB_HOST=127.0.0.1
+                        export DB_HOST=127.0.0.2
 
                         composer install --no-interaction --prefer-dist --no-progress
 
@@ -54,7 +55,7 @@ pipeline {
                     def scannerHome = tool 'SonarScanner'
                     withSonarQubeEnv('SonarQube') {
                         withEnv(["PATH+SONAR=${scannerHome}/bin"]) {
-                            sh 'sonar-scanner -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeo>
+                            sh 'sonar-scanner -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=300'
                         }
                     }
                 }
@@ -63,3 +64,7 @@ pipeline {
         
     }
 }
+
+
+
+
