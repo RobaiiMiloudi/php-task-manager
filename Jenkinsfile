@@ -3,6 +3,7 @@ pipeline {
 
     options {
         skipDefaultCheckout()
+	disableConcurrentBuilds()
     }
 
     stages {
@@ -31,6 +32,34 @@ pipeline {
                     }
                 }
             }
-        }        
+        }   
+        stage('PHP Tests and Coverage') {
+            when {
+                branch 'dev'
+            }
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'php-task-manager-test-db',
+                    usernameVariable: 'DB_USER',
+                    passwordVariable: 'DB_PASSWORD'
+                )]) {
+                    sh '''
+                        set -eu
+                        export DB_HOST=127.0.0.1
+
+                        composer install --no-interaction --prefer-dist --no-progress
+
+                        mkdir -p build/coverage
+                        rm -f build/coverage/clover.xml
+                        XDEBUG_MODE=coverage php vendor/bin/phpunit \
+                            --coverage-clover build/coverage/clover.xml
+
+                        test -s build/coverage/clover.xml
+                        echo "Generated build/coverage/clover.xml"
+                    '''
+                }
+            }
+        }
     }
 }
+
