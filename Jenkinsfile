@@ -77,14 +77,40 @@ pipeline {
                     docker image inspect --format 'Built {{.Id}} with tags {{json .RepoTags}}' "$image"
 
                     echo "Scanning local Docker image $image"
-                    trivy image --image-src docker --scanners vuln --severity CRITICAL --exit-code 1 --ignorefile .trivyignore.dev-image.yaml --show-suppressed "$image"
-                '''
+                    trivy image --image-src docker --scanners vuln --severity CRITICAL --exit-code 1 --ignorefile .trivyignore.dev-image.yaml --show-suppressed "$image"                '''
+            }
+        }
+        stage('Publish to Docker Hub') {
+            when {
+                branch 'dev'
+            }
+            steps {
+                withCredentials([usernamePassword(
+                    credentialsId: 'dockerhub-push',
+                    usernameVariable: 'DOCKERHUB_USER',
+                    passwordVariable: 'DOCKERHUB_TOKEN'
+                )]) {
+                    sh '''
+                        set +x
+                        set -eu
+
+                        DOCKER_CONFIG="$(mktemp -d)"
+                        export DOCKER_CONFIG
+                        trap 'docker logout >/dev/null 2>&1 || true; rm -rf -- "$DOCKER_CONFIG"' EXIT
+
+                        printf '%s' "$DOCKERHUB_TOKEN" |
+                            docker login --username "$DOCKERHUB_USER" --password-stdin
+
+                        tag="dev-${BUILD_NUMBER}"
+                        remote_image="${DOCKERHUB_USER}/php-task-manager:${tag}"
+
+                        docker tag "php-task-manager:${tag}" "$remote_image"
+                        docker push "$remote_image"
+                    '''
+                }
             }
         }
         
     }
 }
-
-
-
 
