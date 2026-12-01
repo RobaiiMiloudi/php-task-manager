@@ -77,7 +77,7 @@ pipeline {
                     docker image inspect --format 'Built {{.Id}} with tags {{json .RepoTags}}' "$image"
 
                     echo "Scanning local Docker image $image"
-                    trivy image --image-src docker --scanners vuln --severity CRITICAL --exit-code 1 "$image"
+                    trivy image --image-src docker --scanners vuln --severity CRITICAL --exit-code 1 --ignorefile .trivyignore.dev-image.yaml --show-suppressed "$image"
                 '''
             }
         }

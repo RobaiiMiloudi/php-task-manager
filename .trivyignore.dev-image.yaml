@@ -1,0 +1,7 @@
+vulnerabilities:
+  - id: CVE-2026-6653
+    purls:
+      - "pkg:deb/debian/libxml2"
+      - "pkg:deb/debian/libxml2-dev"
+    expired_at: 2026-12-31
+    statement: "Temporary dev lab exception. Debian 13 had no fixed package when reviewed on 2026-12-01."
