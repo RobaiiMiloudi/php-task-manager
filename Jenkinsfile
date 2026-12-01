@@ -60,6 +60,27 @@ pipeline {
                 }
             }
         }
+
+        stage('Docker Build and Trivy Scan') {
+            when {
+                branch 'dev'
+            }
+            steps {
+                sh '''
+                    set -eu
+
+                    echo 'Scanning Composer dependencies, including development dependencies'
+                    trivy fs --scanners vuln --pkg-types library --include-dev-deps --severity CRITICAL --exit-code 1 .
+
+                    image="php-task-manager:dev-${BUILD_NUMBER}"
+                    docker build --pull -t "$image" .
+                    docker image inspect --format 'Built {{.Id}} with tags {{json .RepoTags}}' "$image"
+
+                    echo "Scanning local Docker image $image"
+                    trivy image --image-src docker --scanners vuln --severity CRITICAL --exit-code 1 "$image"
+                '''
+            }
+        }
         
     }
 }

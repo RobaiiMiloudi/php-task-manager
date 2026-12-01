@@ -8,3 +8,5 @@
 .phpunit.result.cache
 node_modules
 vendor
+.scannerwork/
+build/coverage/
